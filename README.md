@@ -63,3 +63,5 @@ docker-compose.yml
 - [ ] Phase 4 — Organizer self-serve (magic-link auth, upload wizard)
 - [ ] Phase 5 — Long-tail parsers (Airscore JSON, PDF)
 - [ ] Phase 6 — AWS migration
+
+<!-- auto-deploy ping 2026-05-15T22:43:53.5306999-04:00 -->
