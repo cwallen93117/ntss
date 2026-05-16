@@ -13,17 +13,24 @@ function podiumClass(rank: number) {
 
 function CompCell({ slot }: { slot?: RankingsResponse['rankings'][number]['top_four'][number] }) {
   if (!slot) {
-    return <td><span className="comp-empty">—</span></td>;
+    return (
+      <>
+        <td className="comp-pts">—</td>
+        <td className="comp-ttl"></td>
+      </>
+    );
   }
+  const color = slot.foreign_comp ? 'var(--cyan)' : 'var(--magenta)';
   return (
-    <td>
-      <div className={'comp-slot' + (slot.foreign_comp ? '' : ' us')}>
-        <span className="pts">{slot.pts}</span>
-        <span className="ttl">
-          <Link to={`/comp/${slot.comp_id}`}>{slot.title}</Link>
-        </span>
-      </div>
-    </td>
+    <>
+      <td className="comp-pts">{slot.pts}</td>
+      <td className="comp-ttl">
+        <Link to={`/comp/${slot.comp_id}`}
+              style={{ color, fontWeight: slot.foreign_comp ? 400 : 600, textDecoration: 'none' }}>
+          {slot.title}
+        </Link>
+      </td>
+    </>
   );
 }
 
@@ -206,11 +213,11 @@ export function Home() {
                   <tr>
                     <th style={{ width: 80 }}>Pos</th>
                     <th>Pilot</th>
+                    <th colSpan={2}>Comp 1</th>
+                    <th colSpan={2}>Comp 2</th>
+                    <th colSpan={2}>Comp 3</th>
+                    <th colSpan={2}>Comp 4</th>
                     <th style={{ width: 90, textAlign: 'right' }}>Points</th>
-                    <th>Comp 1</th>
-                    <th>Comp 2</th>
-                    <th>Comp 3</th>
-                    <th>Comp 4</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -218,7 +225,6 @@ export function Home() {
                     <tr key={r.id} className={podiumClass(r.rank)}>
                       <td>
                         <span className="pos">
-                          <span className="chevron"></span>
                           {String(r.rank).padStart(2, '0')}
                         </span>
                       </td>
@@ -227,11 +233,11 @@ export function Home() {
                           {r.pilot_name}
                         </Link>
                       </td>
-                      <td className="points-cell">{r.points.toLocaleString()}</td>
                       <CompCell slot={r.top_four[0]} />
                       <CompCell slot={r.top_four[1]} />
                       <CompCell slot={r.top_four[2]} />
                       <CompCell slot={r.top_four[3]} />
+                      <td className="points-cell">{r.points.toLocaleString()}</td>
                     </tr>
                   ))}
                 </tbody>

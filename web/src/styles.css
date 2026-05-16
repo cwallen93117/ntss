@@ -457,7 +457,6 @@ body {
   position: relative;
 }
 .tbl tbody tr:hover { background: var(--paper); }
-.tbl tbody tr:hover .pos .chevron { transform: translateX(2px); }
 .tbl tbody tr.is-podium-1 { background: linear-gradient(90deg, var(--magenta-soft) 0%, transparent 30%); }
 .tbl tbody tr.is-podium-2 { background: linear-gradient(90deg, rgba(200,25,94,0.06) 0%, transparent 25%); }
 .tbl tbody tr.is-podium-3 { background: linear-gradient(90deg, rgba(200,25,94,0.04) 0%, transparent 22%); }
@@ -473,17 +472,6 @@ body {
   font-variant-numeric: tabular-nums;
   width: 50px;
 }
-.pos .chevron {
-  display: inline-block;
-  width: 10px;
-  height: 10px;
-  border-left: 2px solid var(--magenta);
-  border-bottom: 2px solid var(--magenta);
-  transform: rotate(-135deg);
-  transition: transform 120ms ease;
-  margin-right: 4px;
-}
-
 .pilot-name {
   font-family: var(--sans);
   font-weight: 600;
@@ -550,6 +538,29 @@ body {
   font-family: var(--mono);
   color: var(--ink-mute);
   font-size: 13px;
+}
+
+/* Two-cell comp slot: right-aligned mono points + linked title */
+.tbl .comp-pts {
+  font-family: var(--mono);
+  font-weight: 600;
+  font-size: 13px;
+  color: var(--ink);
+  text-align: right;
+  white-space: nowrap;
+  padding-right: 6px;
+  padding-left: 14px;
+}
+.tbl .comp-ttl {
+  font-family: var(--sans);
+  font-size: 12px;
+  color: var(--ink-dim);
+  white-space: nowrap;
+  padding-left: 0;
+  padding-right: 14px;
+  max-width: 160px;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 /* ============================================================

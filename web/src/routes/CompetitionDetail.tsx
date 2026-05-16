@@ -140,7 +140,6 @@ export function CompetitionDetail() {
               </p>
             ) : (
               <div className="sheet">
-                <div className="sheet-tag">Contrib · <b>C-{c.id}</b></div>
                 <table className="tbl">
                   <thead>
                     <tr>
@@ -218,7 +217,6 @@ export function CompetitionDetail() {
           </div>
         ) : (
           <div className="sheet lift lift--4">
-            <div className="sheet-tag">Result · <b>C-{c.id}</b></div>
             <table className="tbl">
               <thead>
                 <tr>
@@ -232,7 +230,7 @@ export function CompetitionDetail() {
               <tbody>
                 {data.results.map((r) => (
                   <tr key={r.pilot_id} className={podiumClass(r.position)}>
-                    <td><span className="pos"><span className="chevron"></span>{String(r.position).padStart(2, '0')}</span></td>
+                    <td><span className="pos">{String(r.position).padStart(2, '0')}</span></td>
                     <td>
                       <Link to={`/pilot/${r.pilot_id}`} className="pilot-name">{r.pilot_name}</Link>
                     </td>
