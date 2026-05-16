@@ -1,0 +1,33 @@
+{% extends "admin/base.html" %}
+{% load static %}
+
+{% block title %}{{ title }} | {{ site_title|default:_('Administration') }}{% endblock %}
+
+{% block extrastyle %}
+  {{ block.super }}
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet"
+        href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700;800&display=swap">
+  <link rel="stylesheet" href="{% static 'admin/css/ntss_admin.css' %}">
+{% endblock %}
+
+{% block branding %}
+  <h1 id="site-name">
+    <a href="{% url 'admin:index' %}" class="ntss-brand">
+      <svg viewBox="0 0 40 40" aria-hidden="true" class="ntss-brand-mark">
+        <rect x="2" y="2" width="36" height="36" rx="2" fill="#ffffff"/>
+        <path d="M8 28 L20 12 L32 28 M14 28 L20 20 L26 28"
+              stroke="#dc251c" stroke-width="2.4"
+              stroke-linejoin="round" stroke-linecap="round" fill="none"/>
+        <rect x="2" y="32" width="36" height="6" fill="#dc251c"/>
+      </svg>
+      <span class="ntss-brand-text">
+        <span class="ntss-brand-name">NTSS</span>
+        <span class="ntss-brand-sub">Administration</span>
+      </span>
+    </a>
+  </h1>
+{% endblock %}
+
+{% block nav-global %}{% endblock %}

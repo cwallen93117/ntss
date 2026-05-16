@@ -1,0 +1,19 @@
+:80 {
+	# API
+	handle /api/* {
+		reverse_proxy api:8000
+	}
+	handle /admin* {
+		reverse_proxy api:8000
+	}
+	handle /static/* {
+		reverse_proxy api:8000
+	}
+
+	# Vite dev server (HMR over WebSocket)
+	handle {
+		reverse_proxy web:5173
+	}
+
+	encode gzip
+}

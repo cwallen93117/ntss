@@ -1,0 +1,347 @@
+/* ============================================================
+   NTSS Administration — USHPA-themed Django admin overrides
+   Maps Django admin's CSS variables to the USHPA palette and
+   swaps the typeface to Montserrat to match the main site.
+   ============================================================ */
+
+:root,
+:root.dark,
+[data-theme] {
+  /* USHPA palette */
+  --ntss-cobalt:        #002495;
+  --ntss-cobalt-dark:   #001b6d;
+  --ntss-cobalt-darker: #001255;
+  --ntss-red:           #dc251c;
+  --ntss-red-dark:      #b81c14;
+  --ntss-blue:          #0054a5;
+  --ntss-paper:         #ffffff;
+  --ntss-paper-dim:     #f5f5f7;
+  --ntss-rule:          #e6e8ee;
+
+  /* Map Django admin CSS variables to the USHPA palette --------- */
+  --primary:               var(--ntss-cobalt);
+  --secondary:             var(--ntss-cobalt-dark);
+  --accent:                var(--ntss-red);
+  --primary-fg:            #ffffff;
+
+  --body-fg:               #1a1f2e;
+  --body-bg:               var(--ntss-paper);
+  --body-quiet-color:      #555;
+  --body-medium-color:     #333;
+  --body-loud-color:       var(--ntss-cobalt);
+
+  --header-color:          #ffffff;
+  --header-branding-color: #ffffff;
+  --header-bg:             var(--ntss-cobalt);
+  --header-link-color:     #ffffff;
+
+  --breadcrumbs-fg:        #ffffff;
+  --breadcrumbs-link-fg:   rgba(255,255,255,0.85);
+  --breadcrumbs-bg:        var(--ntss-cobalt-dark);
+
+  --link-fg:               var(--ntss-cobalt);
+  --link-hover-color:      var(--ntss-red);
+  --link-selected-fg:      var(--ntss-red);
+
+  --hairline-color:        var(--ntss-rule);
+  --border-color:          var(--ntss-rule);
+
+  --error-fg:              var(--ntss-red);
+
+  --message-success-bg:    #e6f4ea;
+  --message-warning-bg:    #fff8e1;
+  --message-error-bg:      #fde7e6;
+
+  --darkened-bg:           var(--ntss-paper-dim);
+  --selected-bg:           rgba(0,36,149,0.10);
+  --selected-row:          rgba(0,36,149,0.06);
+
+  --button-fg:             #ffffff;
+  --button-bg:             var(--ntss-cobalt);
+  --button-hover-bg:       var(--ntss-cobalt-dark);
+
+  --default-button-bg:       var(--ntss-red);
+  --default-button-hover-bg: var(--ntss-red-dark);
+
+  --close-button-bg:       #707690;
+  --close-button-hover-bg: #565a72;
+
+  --object-tools-bg:       var(--ntss-red);
+  --object-tools-fg:       #ffffff;
+  --object-tools-hover-bg: var(--ntss-red-dark);
+
+  --link-underline:        none;
+}
+
+/* Typography ----------------------------------------------------- */
+
+html, body, input, textarea, select, button, .module h2,
+.module caption, .module h3, .submit-row,
+#changelist table, #changelist-form, .form-row, .object-tools a {
+  font-family: 'Montserrat', system-ui, -apple-system, BlinkMacSystemFont,
+               'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+}
+
+body { font-feature-settings: 'tnum' 1, 'cv11' 1; }
+
+h1, h2, h3, h4 { font-weight: 700; letter-spacing: -0.01em; }
+h1 { font-weight: 800; }
+
+#site-name a, #site-name a:link, #site-name a:visited {
+  color: #fff;
+  text-decoration: none;
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+/* Branding (custom mark + wordmark) ------------------------------ */
+
+#header { padding: 14px 28px; }
+
+.ntss-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+}
+.ntss-brand-mark {
+  width: 32px; height: 32px;
+  flex: none;
+  display: block;
+}
+.ntss-brand-text {
+  display: inline-flex;
+  flex-direction: column;
+  line-height: 1.05;
+}
+.ntss-brand-name {
+  font-size: 18px;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+}
+.ntss-brand-sub {
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: rgba(255,255,255,0.75);
+}
+
+/* Top bar / user tools ------------------------------------------- */
+
+#user-tools {
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  padding-top: 6px;
+}
+#user-tools a {
+  border-bottom: none;
+  text-decoration: none;
+  margin-left: 14px;
+  padding: 4px 8px;
+  border-radius: 3px;
+}
+#user-tools a:hover {
+  background: rgba(255,255,255,0.10);
+  color: #fff;
+}
+
+/* Breadcrumbs ---------------------------------------------------- */
+
+div.breadcrumbs {
+  font-size: 12px;
+  letter-spacing: 0.04em;
+  padding: 10px 28px;
+  font-weight: 500;
+}
+
+/* Module / list cards ------------------------------------------- */
+
+.module {
+  border-radius: 4px;
+  border: 1px solid var(--ntss-rule);
+  overflow: hidden;
+}
+.module h2, .module caption, .inline-group h2 {
+  background: var(--ntss-cobalt);
+  color: #fff;
+  text-transform: none;
+  letter-spacing: 0.02em;
+  font-weight: 600;
+  font-size: 13px;
+  padding: 10px 14px;
+}
+
+#content { padding: 22px 28px; }
+#content-main { padding-right: 0; }
+
+/* Tables --------------------------------------------------------- */
+
+table {
+  border-collapse: collapse;
+}
+thead th, tfoot td {
+  background: var(--ntss-paper-dim);
+  border-bottom: 2px solid var(--ntss-cobalt);
+  text-transform: uppercase;
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  color: #4a5266;
+  font-weight: 600;
+}
+#changelist table tbody tr.selected {
+  background: var(--selected-row);
+}
+#changelist table tbody tr:hover {
+  background: rgba(0,36,149,0.04);
+}
+#changelist table tbody td {
+  border-bottom: 1px solid var(--ntss-rule);
+}
+
+/* Action row + filters ------------------------------------------ */
+
+#changelist-filter h2 {
+  background: var(--ntss-cobalt-dark);
+}
+#changelist-filter li.selected a {
+  color: var(--ntss-red);
+  font-weight: 600;
+}
+.actions {
+  background: var(--ntss-paper-dim);
+  border-bottom: 1px solid var(--ntss-rule);
+  padding: 10px 14px;
+  font-size: 13px;
+}
+
+/* Buttons -------------------------------------------------------- */
+
+.button, input[type="submit"], input[type="button"],
+.submit-row input, a.button {
+  background: var(--ntss-cobalt);
+  color: #fff;
+  border: none;
+  font-weight: 600;
+  text-transform: none;
+  letter-spacing: 0.02em;
+  border-radius: 3px;
+  padding: 9px 18px;
+  font-family: inherit;
+  font-size: 13px;
+  transition: background 100ms ease;
+}
+.button:hover, input[type="submit"]:hover, input[type="button"]:hover,
+.submit-row input:hover, a.button:hover {
+  background: var(--ntss-cobalt-dark);
+}
+.button.default, input[type="submit"].default, .submit-row input.default {
+  background: var(--ntss-red);
+}
+.button.default:hover, input[type="submit"].default:hover,
+.submit-row input.default:hover {
+  background: var(--ntss-red-dark);
+}
+.deletelink, .submit-row a.deletelink {
+  background: transparent;
+  color: var(--ntss-red);
+  border: 1px solid var(--ntss-red);
+  padding: 9px 18px;
+  border-radius: 3px;
+  font-weight: 600;
+}
+.deletelink:hover {
+  background: var(--ntss-red);
+  color: #fff;
+}
+
+/* Object tools (top-right action bar on a change page) ---------- */
+
+.object-tools a, .object-tools a:link, .object-tools a:visited {
+  background: var(--ntss-red);
+  color: #fff;
+  border-radius: 3px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  text-transform: none;
+  padding: 7px 14px;
+  border-bottom: none;
+}
+.object-tools a:hover { background: var(--ntss-red-dark); }
+.object-tools a.addlink::before { color: #fff; }
+
+/* Forms ---------------------------------------------------------- */
+
+input[type="text"], input[type="email"], input[type="password"],
+input[type="number"], input[type="url"], input[type="date"],
+input[type="datetime-local"], textarea, select {
+  border: 1px solid var(--ntss-rule);
+  border-radius: 3px;
+  padding: 8px 10px;
+  font-size: 13px;
+  font-family: inherit;
+  background: #fff;
+  color: var(--body-fg);
+}
+input[type="text"]:focus, input[type="email"]:focus, input[type="password"]:focus,
+input[type="number"]:focus, input[type="url"]:focus, input[type="date"]:focus,
+textarea:focus, select:focus {
+  border-color: var(--ntss-cobalt);
+  outline: 2px solid rgba(0,36,149,0.22);
+  outline-offset: -1px;
+}
+.form-row {
+  border-bottom: 1px solid var(--ntss-rule);
+  padding: 14px 14px;
+}
+fieldset.module h2 { font-size: 13px; }
+.help, .helptext { color: #777a8a; font-size: 12px; }
+
+/* Login page ----------------------------------------------------- */
+
+.login #header { background: var(--ntss-cobalt); }
+.login #container {
+  margin-top: 60px;
+  border-radius: 6px;
+  box-shadow: 0 4px 24px rgba(0,36,149,0.10);
+  border: 1px solid var(--ntss-rule);
+}
+.login #content {
+  padding: 28px 32px 32px;
+}
+.login .submit-row { padding: 14px 0 0; }
+
+/* Misc cleanup --------------------------------------------------- */
+
+a, a:link, a:visited { text-decoration: none; }
+a:hover { text-decoration: underline; }
+
+.paginator {
+  font-size: 12px;
+  color: var(--body-quiet-color);
+  padding: 14px 0;
+}
+.paginator a, .paginator .this-page {
+  border: 1px solid var(--ntss-rule);
+  border-radius: 3px;
+  padding: 4px 9px;
+  margin: 0 2px;
+}
+.paginator .this-page {
+  background: var(--ntss-cobalt);
+  color: #fff;
+  border-color: var(--ntss-cobalt);
+}
+
+/* Footer trim --------------------------------------------------- */
+
+#footer {
+  background: transparent;
+  color: #777a8a;
+  font-size: 11px;
+  letter-spacing: 0.04em;
+  padding: 16px 28px;
+  border-top: 1px solid var(--ntss-rule);
+  margin-top: 32px;
+}

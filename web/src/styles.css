@@ -1,0 +1,789 @@
+/* ============================================================
+   NTSS — design system, themed to USHPA brand
+   USHPA cobalt #002495 + accent red #dc251c + Montserrat throughout.
+   Tabular data still uses JetBrains Mono for tabular numerals.
+   Built on the chart-style structural design from Phase 3 — same
+   information architecture, USHPA brand colors and typography.
+   ============================================================ */
+
+@import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400..700&display=swap');
+
+:root {
+  /* SURFACES — clean off-white, USHPA-compatible */
+  --paper:        #ffffff;
+  --paper-bright: #ffffff;
+  --paper-dim:    #f5f5f7;
+  --paper-edge:   #e6e8ee;
+
+  /* INK — USHPA cobalt scale */
+  --ink:        #002495;       /* USHPA primary cobalt */
+  --ink-dim:    #4a5266;
+  --ink-faint:  #777a8a;
+  --ink-mute:   #aab0bc;
+  --ink-text:   #1a1f2e;       /* body text — slightly softer than pure ink */
+
+  /* PRIMARY ACCENTS */
+  --magenta:      #dc251c;     /* USHPA accent red — CTAs, urgent state */
+  --magenta-soft: rgba(220,37,28,0.10);
+  --cyan:         #0054a5;     /* USHPA secondary blue */
+  --cyan-soft:    rgba(0,84,165,0.10);
+
+  /* TOPOGRAPHIC (legacy var names kept for compatibility; subdued slate now) */
+  --contour:      #4a5266;
+  --contour-soft: rgba(74,82,102,0.10);
+  --grid:         rgba(0,36,149,0.08);
+
+  /* TYPE — Montserrat is USHPA's primary typeface, used for everything.
+     We keep JetBrains Mono only for tabular data where alignment matters. */
+  --serif: 'Montserrat', system-ui, sans-serif;
+  --sans:  'Montserrat', system-ui, sans-serif;
+  --mono:  'JetBrains Mono', ui-monospace, 'Menlo', monospace;
+}
+
+* { box-sizing: border-box; }
+
+html { scroll-behavior: smooth; }
+
+body {
+  margin: 0;
+  font-family: var(--sans);
+  font-weight: 400;
+  font-size: 15px;
+  line-height: 1.55;
+  color: var(--ink-text);
+  background: var(--paper);
+  /* USHPA-style: clean, no contour decoration */
+  min-height: 100vh;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* ============================================================
+   LAYOUT
+   ============================================================ */
+
+.collar {
+  /* The thin top strip with sheet info + class band — chart legend collar */
+  border-bottom: 1px solid var(--ink);
+  padding: 10px 32px 9px;
+  display: flex;
+  align-items: baseline;
+  gap: 24px;
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-dim);
+  background: var(--paper-bright);
+  box-shadow: inset 0 -3px 0 var(--paper-bright), inset 0 -4px 0 var(--ink);
+}
+.collar > .badge {
+  display: inline-block;
+  padding: 2px 9px;
+  background: var(--magenta);
+  color: var(--paper-bright);
+  font-weight: 600;
+  letter-spacing: 0.12em;
+}
+.collar > .right {
+  margin-left: auto;
+  display: flex;
+  gap: 24px;
+}
+
+.head {
+  padding: 36px 32px 28px;
+  border-bottom: 3px double var(--ink);
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: end;
+  gap: 24px;
+}
+
+.brand {
+  display: flex;
+  align-items: baseline;
+  gap: 14px;
+}
+.brand .mark {
+  width: 38px; height: 38px;
+  flex: none;
+  position: relative;
+  align-self: center;
+}
+.brand h1 {
+  font-family: var(--sans);
+  font-weight: 800;
+  font-size: clamp(34px, 5vw, 48px);
+  line-height: 1.0;
+  margin: 0;
+  letter-spacing: -0.015em;
+  color: var(--ink);
+}
+.brand h1 em {
+  font-style: normal;
+  font-weight: 800;
+  color: var(--magenta);
+}
+.brand .sub {
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: 0.18em;
+  color: var(--ink-dim);
+  text-transform: uppercase;
+  margin-top: 6px;
+  display: block;
+}
+
+.coords {
+  font-family: var(--mono);
+  font-size: 11px;
+  text-align: right;
+  color: var(--ink-dim);
+  line-height: 1.7;
+  letter-spacing: 0.06em;
+}
+.coords b { color: var(--ink); font-weight: 600; }
+.coords .stamp {
+  display: inline-block;
+  margin-top: 6px;
+  border: 1px solid var(--ink);
+  padding: 4px 10px;
+  letter-spacing: 0.14em;
+  background: var(--paper-bright);
+  text-transform: uppercase;
+}
+
+/* Tight single-row header introduced in Phase 3.5 (replaces the older
+   .collar + .head double-stack). */
+.ntss-header {
+  display: flex;
+  align-items: center;
+  gap: 28px;
+  padding: 18px 32px 16px;
+  border-bottom: 3px double var(--ink);
+  background: var(--paper-bright);
+}
+.brand-link {
+  display: flex; align-items: center; gap: 14px;
+  text-decoration: none; color: inherit;
+}
+.brand-link .mark { width: 36px; height: 36px; flex: none; }
+.brand-text .brand-name {
+  font-family: var(--sans);
+  font-weight: 800;
+  font-size: 26px;
+  letter-spacing: -0.01em;
+  line-height: 1;
+  color: var(--ink);
+  text-transform: none;
+}
+.brand-text .brand-tag {
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: 0.18em;
+  color: var(--ink-dim);
+  text-transform: uppercase;
+  margin-top: 4px;
+}
+.header-controls {
+  margin-left: auto;
+  display: flex; align-items: center; gap: 18px;
+}
+.class-picker {
+  display: flex; align-items: center; gap: 8px;
+}
+.class-picker .class-label {
+  font-family: var(--mono); font-size: 10px;
+  letter-spacing: 0.18em; text-transform: uppercase;
+  color: var(--ink-dim);
+}
+.class-picker select {
+  font-family: var(--mono); font-size: 13px;
+  padding: 7px 28px 7px 10px;
+  background: var(--paper-bright);
+  border: 1px solid var(--ink);
+  appearance: none;
+  background-image:
+    linear-gradient(45deg, transparent 50%, var(--ink) 50%),
+    linear-gradient(135deg, var(--ink) 50%, transparent 50%);
+  background-position: calc(100% - 14px) 50%, calc(100% - 9px) 50%;
+  background-size: 5px 5px, 5px 5px;
+  background-repeat: no-repeat;
+  cursor: pointer;
+  color: var(--ink);
+}
+.class-picker select:focus { outline: 2px solid var(--magenta); outline-offset: -1px; }
+.as-of {
+  display: inline-flex; align-items: baseline; gap: 8px;
+  border-left: 1px solid var(--paper-edge); padding-left: 18px;
+}
+.as-of-label {
+  font-family: var(--mono); font-size: 10px;
+  letter-spacing: 0.18em; text-transform: uppercase;
+  color: var(--ink-dim);
+}
+.as-of-date {
+  font-family: var(--mono); font-size: 13px;
+  font-weight: 600; color: var(--ink);
+}
+
+/* Nav extras (sign-in / user menu) */
+.nav .nav-extra {
+  font-family: var(--mono); font-size: 11px;
+  letter-spacing: 0.14em; text-transform: uppercase;
+  color: var(--ink-dim); text-decoration: none;
+  padding: 14px 0 13px;
+}
+.nav .nav-extra:hover { color: var(--ink); }
+.nav .nav-user { display: inline-flex; align-items: center; gap: 10px; }
+.nav .nav-user-name {
+  font-family: var(--mono); font-size: 11px;
+  letter-spacing: 0.06em; color: var(--ink);
+  font-weight: 600;
+}
+.nav .nav-link-btn {
+  background: transparent; border: none;
+  font-family: var(--mono); font-size: 10px;
+  letter-spacing: 0.14em; text-transform: uppercase;
+  color: var(--ink-faint); cursor: pointer;
+  padding: 4px 0;
+}
+.nav .nav-link-btn:hover { color: var(--magenta); }
+
+.nav {
+  padding: 0 32px;
+  display: flex;
+  gap: 28px;
+  align-items: center;
+  border-bottom: 1px solid var(--paper-edge);
+  background: var(--paper);
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  backdrop-filter: saturate(1.1);
+}
+.nav a {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 14px 0 13px;
+  margin-right: 0;
+  font-family: var(--mono);
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  color: var(--ink-dim);
+  text-decoration: none;
+  border-bottom: 2px solid transparent;
+  transition: color 120ms ease, border-color 120ms ease;
+}
+.nav a.is-active {
+  color: var(--magenta);
+  border-bottom-color: var(--magenta);
+}
+.nav a:hover { color: var(--ink); }
+
+.shell {
+  max-width: 1240px;
+  margin: 0 auto;
+  padding: 28px 32px 80px;
+}
+
+/* ============================================================
+   TYPOGRAPHY UTILITIES
+   ============================================================ */
+
+.eyebrow {
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--magenta);
+}
+.h-section {
+  font-family: var(--sans);
+  font-weight: 700;
+  font-size: 26px;
+  line-height: 1.15;
+  margin: 6px 0 20px;
+  letter-spacing: -0.01em;
+  color: var(--ink);
+}
+
+.rule-double {
+  border-top: 1px solid var(--ink);
+  border-bottom: 3px solid var(--ink);
+  height: 4px;
+  margin: 28px 0;
+}
+
+/* ============================================================
+   CONTROLS — snapshot picker, etc.
+   ============================================================ */
+
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 24px 32px;
+  margin: 6px 0 26px;
+}
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.field label {
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--ink-dim);
+}
+.field select,
+.field input,
+.field textarea {
+  font-family: var(--mono);
+  font-size: 14px;
+  padding: 8px 10px;
+  background: var(--paper-bright);
+  border: 1px solid var(--ink);
+  border-radius: 0;
+  color: var(--ink);
+  min-width: 200px;
+  appearance: none;
+  background-image:
+    linear-gradient(45deg, transparent 50%, var(--ink) 50%),
+    linear-gradient(135deg, var(--ink) 50%, transparent 50%);
+  background-position: calc(100% - 16px) 50%, calc(100% - 11px) 50%;
+  background-size: 5px 5px, 5px 5px;
+  background-repeat: no-repeat;
+  padding-right: 32px;
+}
+.field input,
+.field textarea { background-image: none; padding-right: 10px; }
+.field select:focus,
+.field input:focus,
+.field textarea:focus {
+  outline: 2px solid var(--magenta);
+  outline-offset: -1px;
+}
+.field .hint {
+  font-family: var(--mono);
+  font-size: 10px;
+  color: var(--ink-faint);
+  letter-spacing: 0.04em;
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-family: var(--mono);
+  font-size: 12px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  padding: 12px 22px;
+  background: var(--ink);
+  color: var(--paper-bright);
+  border: none;
+  cursor: pointer;
+  position: relative;
+  transition: transform 80ms ease, box-shadow 80ms ease;
+  text-decoration: none;
+}
+.btn:hover { transform: translate(-1px, -1px); box-shadow: 2px 2px 0 var(--magenta); }
+.btn--ghost { background: transparent; color: var(--ink); border: 1px solid var(--ink); }
+.btn--ghost:hover { box-shadow: 2px 2px 0 var(--ink); }
+.btn--magenta { background: var(--magenta); }
+.btn--magenta:hover { box-shadow: 2px 2px 0 var(--ink); }
+
+/* ============================================================
+   THE TABLE — flight-log / scoring-sheet treatment
+   ============================================================ */
+
+.sheet {
+  position: relative;
+  background: var(--paper-bright);
+  border: 1px solid var(--ink);
+  /* layered shadow like overlapping chart sheets */
+  box-shadow:
+    4px 4px 0 var(--paper-edge),
+    8px 8px 0 var(--paper);
+}
+
+.sheet-tag {
+  position: absolute;
+  top: -1px;
+  left: 22px;
+  background: var(--paper-bright);
+  border: 1px solid var(--ink);
+  border-bottom: none;
+  padding: 6px 14px;
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  transform: translateY(-100%);
+}
+.sheet-tag b { color: var(--magenta); font-weight: 700; }
+
+.tbl {
+  width: 100%;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+.tbl thead th {
+  text-align: left;
+  font-family: var(--mono);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--ink-dim);
+  padding: 8px 18px 6px;
+  background: var(--paper);
+  border-bottom: 2px solid var(--ink);
+}
+.tbl tbody td {
+  padding: 6px 18px;
+  border-bottom: 1px solid var(--paper-edge);
+  vertical-align: middle;
+}
+.tbl tbody tr {
+  transition: background 90ms ease;
+  position: relative;
+}
+.tbl tbody tr:hover { background: var(--paper); }
+.tbl tbody tr:hover .pos .chevron { transform: translateX(2px); }
+.tbl tbody tr.is-podium-1 { background: linear-gradient(90deg, var(--magenta-soft) 0%, transparent 30%); }
+.tbl tbody tr.is-podium-2 { background: linear-gradient(90deg, rgba(200,25,94,0.06) 0%, transparent 25%); }
+.tbl tbody tr.is-podium-3 { background: linear-gradient(90deg, rgba(200,25,94,0.04) 0%, transparent 22%); }
+
+.pos {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 6px;
+  font-family: var(--mono);
+  font-size: 18px;
+  font-weight: 600;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+  width: 50px;
+}
+.pos .chevron {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-left: 2px solid var(--magenta);
+  border-bottom: 2px solid var(--magenta);
+  transform: rotate(-135deg);
+  transition: transform 120ms ease;
+  margin-right: 4px;
+}
+
+.pilot-name {
+  font-family: var(--sans);
+  font-weight: 600;
+  font-size: 16px;
+  letter-spacing: -0.005em;
+  color: var(--ink);
+  text-decoration: none;
+  position: relative;
+}
+.pilot-name:hover { color: var(--magenta); }
+.pilot-name .civl {
+  font-family: var(--mono);
+  font-weight: 400;
+  font-size: 10px;
+  color: var(--ink-faint);
+  letter-spacing: 0.08em;
+  margin-left: 8px;
+  font-variation-settings: normal;
+}
+
+.points-cell {
+  font-family: var(--mono);
+  font-weight: 600;
+  font-size: 18px;
+  color: var(--ink);
+  text-align: right;
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+}
+
+.comp-slot {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 110px;
+}
+.comp-slot .pts {
+  font-family: var(--mono);
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ink);
+}
+.comp-slot .ttl {
+  font-family: var(--sans);
+  font-size: 11px;
+  color: var(--ink-dim);
+  line-height: 1.25;
+  max-width: 130px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.comp-slot .ttl a { color: inherit; text-decoration: none; }
+.comp-slot .ttl a:hover { color: var(--magenta); }
+.comp-slot.us .pts::before {
+  content: '◆';
+  color: var(--magenta);
+  font-size: 9px;
+  margin-right: 4px;
+  vertical-align: middle;
+}
+
+.comp-empty {
+  font-family: var(--mono);
+  color: var(--ink-mute);
+  font-size: 13px;
+}
+
+/* ============================================================
+   STATS — small data grid
+   ============================================================ */
+
+.stats {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 0;
+  border: 1px solid var(--ink);
+  background: var(--paper-bright);
+  margin: 18px 0 30px;
+}
+.stat {
+  padding: 18px 20px;
+  border-right: 1px solid var(--paper-edge);
+  position: relative;
+}
+.stat:last-child { border-right: none; }
+.stat .label {
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--ink-dim);
+}
+.stat .value {
+  font-family: var(--sans);
+  font-weight: 700;
+  font-size: 30px;
+  line-height: 1.05;
+  margin-top: 4px;
+  letter-spacing: -0.02em;
+  color: var(--ink);
+}
+.stat .delta {
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--magenta);
+  letter-spacing: 0.08em;
+}
+.stat .delta.down { color: var(--cyan); }
+
+/* ============================================================
+   FOOTER COLLAR
+   ============================================================ */
+
+.foot {
+  border-top: 3px double var(--ink);
+  margin-top: 70px;
+  padding: 26px 32px 32px;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 32px;
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: 0.04em;
+  color: var(--ink-dim);
+}
+.foot .legend {
+  display: flex;
+  gap: 22px;
+  flex-wrap: wrap;
+}
+.foot .legend span { display: inline-flex; align-items: center; gap: 6px; }
+.foot .legend i {
+  display: inline-block;
+  width: 11px; height: 11px;
+  border: 1px solid var(--ink-dim);
+}
+.foot .legend i.us { background: var(--magenta); border-color: var(--magenta); }
+.foot .legend i.foreign { background: transparent; }
+.foot .legend i.devalued { background: repeating-linear-gradient(45deg, var(--ink-dim) 0 2px, transparent 2px 4px); }
+
+.foot .right { text-align: right; }
+.foot a { color: inherit; text-decoration: none; border-bottom: 1px dotted var(--ink-faint); }
+
+/* ============================================================
+   TOPOGRAPHIC ART (used as decorative svg backgrounds)
+   ============================================================ */
+
+.contour-bg {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.18;
+  z-index: 0;
+}
+
+/* ============================================================
+   ON-LOAD STAGGER
+   ============================================================ */
+
+@keyframes lift {
+  from { opacity: 0; transform: translateY(8px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+.lift { animation: lift 320ms cubic-bezier(0.2,0.7,0.2,1) both; }
+.lift--1 { animation-delay: 40ms; }
+.lift--2 { animation-delay: 90ms; }
+.lift--3 { animation-delay: 140ms; }
+.lift--4 { animation-delay: 200ms; }
+.lift--5 { animation-delay: 260ms; }
+
+@keyframes draw-stroke {
+  from { stroke-dashoffset: 1; }
+  to   { stroke-dashoffset: 0; }
+}
+
+/* ============================================================
+   FORM (organizer submit)
+   ============================================================ */
+
+.form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 20px 28px;
+}
+.form-grid .span-2 { grid-column: span 2; }
+
+.field input[type="checkbox"] {
+  width: 16px; height: 16px; margin: 0;
+  appearance: none;
+  border: 1.5px solid var(--ink);
+  background: var(--paper-bright);
+  cursor: pointer;
+  position: relative;
+  vertical-align: middle;
+  min-width: 0;
+  background-image: none;
+}
+.field input[type="checkbox"]:checked {
+  background: var(--ink);
+}
+.field input[type="checkbox"]:checked::after {
+  content: '';
+  position: absolute;
+  inset: 2px;
+  background: var(--magenta);
+}
+
+.checkbox-row {
+  display: flex; align-items: center; gap: 10px;
+  font-family: var(--mono);
+  font-size: 12px;
+  letter-spacing: 0.06em;
+}
+
+.dropzone {
+  border: 2px dashed var(--ink-dim);
+  background: var(--paper);
+  padding: 30px 22px;
+  text-align: center;
+  font-family: var(--mono);
+  font-size: 12px;
+  color: var(--ink-dim);
+  letter-spacing: 0.06em;
+  cursor: pointer;
+  transition: border-color 120ms ease, background 120ms ease;
+}
+.dropzone:hover {
+  border-color: var(--magenta);
+  background: var(--paper-bright);
+}
+.dropzone .big {
+  display: block;
+  font-family: var(--sans);
+  font-weight: 700;
+  font-size: 20px;
+  color: var(--ink);
+  letter-spacing: -0.01em;
+  margin-bottom: 6px;
+  text-transform: none;
+}
+
+.row-grid {
+  display: grid;
+  grid-template-columns: 60px 1fr 1fr 100px 120px 30px;
+  gap: 8px;
+  align-items: center;
+}
+.row-grid input {
+  font-family: var(--mono);
+  font-size: 13px;
+  padding: 7px 9px;
+  border: 1px solid var(--paper-edge);
+  background: var(--paper-bright);
+  width: 100%;
+  min-width: 0;
+}
+.row-grid input:focus { outline: 1.5px solid var(--magenta); border-color: var(--magenta); }
+.row-grid .pos-num {
+  font-family: var(--mono); font-weight: 600; text-align: right; padding-right: 8px;
+  color: var(--ink-dim);
+}
+.row-grid .x {
+  font-family: var(--mono);
+  color: var(--ink-faint);
+  background: none; border: none; cursor: pointer;
+  font-size: 18px;
+}
+.row-grid .x:hover { color: var(--magenta); }
+
+/* ============================================================
+   FLOW STATUS BANNER
+   ============================================================ */
+
+.flow {
+  display: flex;
+  border: 1px solid var(--ink);
+  background: var(--paper-bright);
+  margin: 14px 0 30px;
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+.flow .step {
+  flex: 1;
+  padding: 12px 18px;
+  border-right: 1px solid var(--paper-edge);
+  display: flex; align-items: center; gap: 10px;
+  color: var(--ink-faint);
+}
+.flow .step:last-child { border-right: none; }
+.flow .step .num {
+  width: 18px; height: 18px;
+  border: 1px solid currentColor;
+  border-radius: 50%;
+  display: inline-flex; align-items: center; justify-content: center;
+  font-size: 10px;
+}
+.flow .step.done { color: var(--ink-dim); background: var(--paper); }
+.flow .step.done .num { background: var(--ink); color: var(--paper-bright); border-color: var(--ink); }
+.flow .step.now { color: var(--magenta); background: var(--magenta-soft); }
+.flow .step.now .num { background: var(--magenta); color: var(--paper-bright); border-color: var(--magenta); }
