@@ -8,7 +8,6 @@ from ntss.parsers.csv_results import parse_results_csv
 from ntss.parsers.civl_url import fetch_civl, CivlFetchError
 
 from .models import Submission, SubmissionFormat, SubmissionState
-from .permissions import IsAuthenticatedOrganizer
 
 
 def _coerce_int(v, default=0):
@@ -48,7 +47,7 @@ class SubmitView(views.APIView):
        server-side; results in the body are ignored if csv_file is present.
     """
     parser_classes = (JSONParser, MultiPartParser, FormParser)
-    permission_classes = (IsAuthenticatedOrganizer,)
+    permission_classes = (AllowAny,)
 
     def post(self, request):
         d = request.data
@@ -101,6 +100,7 @@ class SubmitView(views.APIView):
             notes=(d.get('notes') or '').strip(),
             organizer_name=(d.get('organizer_name') or '').strip(),
             organizer_email=(d.get('organizer_email') or '').strip(),
+            organizer_phone=(d.get('organizer_phone') or '').strip(),
             payload={'results': results},
             raw_filename=raw_filename,
             raw_content=raw_content,
@@ -123,7 +123,7 @@ class CivlFetchPreviewView(views.APIView):
 
     Organizer auth required (same gate as submit).
     """
-    permission_classes = (IsAuthenticatedOrganizer,)
+    permission_classes = (AllowAny,)
 
     def post(self, request):
         url = (request.data.get('url') or '').strip()

@@ -1,8 +1,11 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { api, Paginated, Pilot } from '../lib/api';
 import { Header, Nav, Foot } from '../components/Chrome';
 import { useGliderClass } from '../lib/glider-class';
+
+type SortKey = 'last' | 'first' | 'rank';
+type SortDir = 'asc' | 'desc';
 
 export function PilotsList() {
   const { hgclass } = useGliderClass();
@@ -12,6 +15,26 @@ export function PilotsList() {
   const [q, setQ] = useState('');
   const [offset, setOffset] = useState(0);
   const [loading, setLoading] = useState(false);
+  const [sortKey, setSortKey] = useState<SortKey>('last');
+  const [sortDir, setSortDir] = useState<SortDir>('asc');
+
+  function toggleSort(k: SortKey) {
+    if (k === sortKey) setSortDir((d) => (d === 'asc' ? 'desc' : 'asc'));
+    else { setSortKey(k); setSortDir('asc'); }
+  }
+
+  const sorted = useMemo(() => {
+    const cmp = (a: Pilot, b: Pilot) => {
+      let r = 0;
+      if (sortKey === 'last') r = (a.last_name || '').localeCompare(b.last_name || '') || (a.first_name || '').localeCompare(b.first_name || '');
+      else if (sortKey === 'first') r = (a.first_name || '').localeCompare(b.first_name || '') || (a.last_name || '').localeCompare(b.last_name || '');
+      else if (sortKey === 'rank') r = (a.current_rank ?? Number.POSITIVE_INFINITY) - (b.current_rank ?? Number.POSITIVE_INFINITY);
+      return sortDir === 'asc' ? r : -r;
+    };
+    return [...pilots].sort(cmp);
+  }, [pilots, sortKey, sortDir]);
+
+  const arrow = (k: SortKey) => sortKey === k ? (sortDir === 'asc' ? ' ▲' : ' ▼') : '';
 
   // Refetch when class or search changes
   useEffect(() => {
@@ -38,9 +61,6 @@ export function PilotsList() {
       <Nav active="pilots" />
 
       <main className="shell">
-        <p className="eyebrow">▾ Pilots</p>
-        <h2 className="h-section">Pilot directory</h2>
-
         <div className="controls" style={{ marginTop: 0 }}>
           <div className="field" style={{ flex: 1, maxWidth: 360 }}>
             <label>Search name or CIVL ID</label>
@@ -53,7 +73,7 @@ export function PilotsList() {
           </div>
           <div className="field">
             <label>Total</label>
-            <div style={{ fontFamily: 'var(--mono)', fontSize: 16, color: 'var(--ink)', padding: '6px 0' }}>
+            <div style={{ fontFamily: 'var(--mono)', fontSize: 14, color: 'var(--ink)', padding: '6px 0' }}>
               {count.toLocaleString()}
             </div>
           </div>
@@ -72,32 +92,53 @@ export function PilotsList() {
 
         {pilots.length > 0 && (
           <div className="sheet">
-            <table className="tbl">
-              <thead>
-                <tr>
-                  <th>Name</th>
-                  <th style={{ textAlign: 'right', width: 110 }}>CIVL ID</th>
-                  <th style={{ textAlign: 'right', width: 110 }}>Pilot ID</th>
-                </tr>
-              </thead>
-              <tbody>
-                {pilots.map((p) => (
-                  <tr key={p.id}>
-                    <td>
-                      <Link to={`/pilot/${p.id}`} className="pilot-name" style={{ fontSize: 17 }}>
-                        {p.first_name} {p.last_name}
-                      </Link>
-                    </td>
-                    <td className="points-cell" style={{ color: p.civl_id ? 'var(--ink)' : 'var(--ink-faint)' }}>
-                      {p.civl_id ?? '—'}
-                    </td>
-                    <td className="points-cell" style={{ color: 'var(--ink-faint)', fontWeight: 400 }}>
-                      {p.id}
-                    </td>
+            <div style={{ maxHeight: 620, overflowY: 'auto' }}>
+              <table className="tbl">
+                <thead style={{ position: 'sticky', top: 0, zIndex: 1 }}>
+                  <tr>
+                    <th>
+                      <button type="button" onClick={() => toggleSort('last')} className="th-sort">
+                        Last name{arrow('last')}
+                      </button>
+                      <span style={{ color: 'var(--ink-mute)', margin: '0 6px' }}>·</span>
+                      <button type="button" onClick={() => toggleSort('first')} className="th-sort">
+                        First name{arrow('first')}
+                      </button>
+                    </th>
+                    <th style={{ width: 90 }}>Country</th>
+                    <th style={{ textAlign: 'right', width: 130 }}>
+                      <button type="button" onClick={() => toggleSort('rank')} className="th-sort">
+                        Current rank{arrow('rank')}
+                      </button>
+                    </th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
+                </thead>
+                <tbody>
+                  {sorted.map((p) => (
+                    <tr key={p.id}>
+                      <td>
+                        <Link to={`/pilot/${p.id}`} className="pilot-name" style={{ fontWeight: 400 }}>
+                          {p.first_name} {p.last_name}
+                        </Link>
+                      </td>
+                      <td>
+                        <span style={{
+                          fontFamily: 'var(--mono)', fontSize: 10,
+                          padding: '2px 8px',
+                          background: p.is_foreign ? 'transparent' : 'var(--magenta)',
+                          color: p.is_foreign ? 'var(--cyan)' : 'var(--paper-bright)',
+                          border: p.is_foreign ? '1px solid var(--cyan)' : 'none',
+                          letterSpacing: '0.16em',
+                        }}>{p.is_foreign ? 'FOREIGN' : 'US'}</span>
+                      </td>
+                      <td className="points-cell" style={{ color: p.current_rank ? 'var(--ink)' : 'var(--ink-faint)' }}>
+                        {p.current_rank ? `#${p.current_rank}` : 'unranked'}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
           </div>
         )}
 

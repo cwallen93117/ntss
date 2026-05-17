@@ -7,7 +7,7 @@ import { CompetitionsList } from './routes/CompetitionsList';
 import { OrganizerSubmit } from './routes/OrganizerSubmit';
 import { Login } from './routes/Login';
 import { GliderClassProvider } from './lib/glider-class';
-import { AuthProvider, RequireRole } from './lib/auth';
+import { AuthProvider } from './lib/auth';
 
 export function App() {
   return (
@@ -21,14 +21,7 @@ export function App() {
             <Route path="/competitions" element={<CompetitionsList />} />
             <Route path="/comp/:id" element={<CompetitionDetail />} />
             <Route path="/login" element={<Login />} />
-            <Route
-              path="/submit"
-              element={
-                <RequireRole role="organizer">
-                  <OrganizerSubmit />
-                </RequireRole>
-              }
-            />
+            <Route path="/submit" element={<OrganizerSubmit />} />
           </Routes>
         </BrowserRouter>
       </GliderClassProvider>

@@ -1,6 +1,6 @@
 from datetime import date
 
-from django.db.models import Max, Q
+from django.db.models import Max, OuterRef, Q, Subquery
 from django.shortcuts import get_object_or_404
 from rest_framework import generics, views
 from rest_framework.pagination import LimitOffsetPagination
@@ -139,7 +139,29 @@ class PilotsList(generics.ListAPIView):
 
     def get_queryset(self):
         cls = _hgclass(self.request)
-        qs = Pilot.objects.filter(hgclass=cls)
+
+        # Latest snapshot for this class (a single date) — fed into the
+        # per-pilot rank subquery so we annotate each Pilot with their rank
+        # on that date, falling back to NULL for pilots with no snapshot.
+        latest_date = (
+            PilotRanking.objects.filter(hgclass=cls)
+            .aggregate(d=Max('rank_date'))['d']
+        )
+        rank_sq = (
+            PilotRanking.objects
+            .filter(hgclass=cls, pilot=OuterRef('pk'), rank_date=latest_date)
+            .values('rank')[:1]
+        )
+        pts_sq = (
+            PilotRanking.objects
+            .filter(hgclass=cls, pilot=OuterRef('pk'), rank_date=latest_date)
+            .values('points')[:1]
+        )
+        qs = (
+            Pilot.objects.filter(hgclass=cls)
+            .annotate(current_rank=Subquery(rank_sq))
+            .annotate(current_points=Subquery(pts_sq))
+        )
         q = (self.request.query_params.get('q') or '').strip()
         if q:
             cond = Q(last_name__istartswith=q) | Q(first_name__istartswith=q)

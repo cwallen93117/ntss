@@ -61,6 +61,10 @@ class Pilot(models.Model):
     search_term = models.CharField(max_length=64, blank=True, default='')
     last_name = models.CharField(max_length=64)
     first_name = models.CharField(max_length=64)
+    is_foreign = models.BooleanField(
+        default=False,
+        help_text='True if pilot is a non-US national. Admin-managed; defaults to False (US).',
+    )
     points = models.SmallIntegerField(null=True, blank=True)
 
     # Cached best-4 (filled by recalc); NULL if not yet calculated
@@ -275,3 +279,26 @@ class Profile(models.Model):
     @property
     def is_verified_organizer(self) -> bool:
         return self.role == self.Role.ORGANIZER and self.organizer_verified
+
+    # Class scope semantics for ADMIN reviewers:
+    #   hgclass is None         -> super-admin / cross-class chair (all classes)
+    #   hgclass == PARAGLIDING  -> PG committee chair (class 3 only)
+    #   hgclass in {HG_FLEX, HG_RIGID} -> HG committee chair (both HG classes)
+    HG_DISCIPLINE_CLASSES = (GliderClass.HG_FLEX, GliderClass.HG_RIGID)
+    PG_DISCIPLINE_CLASSES = (GliderClass.PARAGLIDING,)
+
+    def reviewable_classes(self):
+        """Tuple of GliderClass values this profile can approve, or None for unlimited."""
+        if self.role != self.Role.ADMIN:
+            return ()
+        if self.hgclass is None:
+            return None
+        if self.hgclass == GliderClass.PARAGLIDING:
+            return self.PG_DISCIPLINE_CLASSES
+        if self.hgclass in self.HG_DISCIPLINE_CLASSES:
+            return self.HG_DISCIPLINE_CLASSES
+        return ()
+
+    def can_review_class(self, hgclass: int) -> bool:
+        allowed = self.reviewable_classes()
+        return allowed is None or hgclass in allowed

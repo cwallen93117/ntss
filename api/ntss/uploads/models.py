@@ -68,6 +68,7 @@ class Submission(models.Model):
     # Submitter (no auth yet — capture name + email so admin has someone to email back)
     organizer_name = models.CharField(max_length=128, blank=True, default='')
     organizer_email = models.EmailField(blank=True, default='')
+    organizer_phone = models.CharField(max_length=32, blank=True, default='')
 
     # Payload (normalized) and optional original file
     payload = models.JSONField(default=dict)

@@ -61,7 +61,10 @@ export type Pilot = {
   last_name: string;
   civl_id: number | null;
   hgclass: Hgclass;
+  is_foreign?: boolean;
   points?: number | null;
+  current_rank?: number | null;
+  current_points?: number | null;
 };
 
 export type PilotDetailResponse = {

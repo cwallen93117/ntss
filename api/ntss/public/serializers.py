@@ -20,9 +20,13 @@ class CompetitionDetailSerializer(serializers.ModelSerializer):
 
 
 class PilotListSerializer(serializers.ModelSerializer):
+    current_rank = serializers.IntegerField(read_only=True, allow_null=True)
+    current_points = serializers.IntegerField(read_only=True, allow_null=True)
+
     class Meta:
         model = Pilot
-        fields = ('id', 'first_name', 'last_name', 'civl_id', 'hgclass')
+        fields = ('id', 'first_name', 'last_name', 'civl_id', 'hgclass',
+                  'is_foreign', 'current_rank', 'current_points')
 
 
 class PilotDetailSerializer(serializers.ModelSerializer):

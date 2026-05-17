@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { api, CompDetailResponse } from '../lib/api';
 import { Header, Nav, Foot } from '../components/Chrome';
+import { formatDate } from '../lib/format';
 
 const MINSCORE_PG = 2700; // Class 3 paragliding
 const MINPTS = 300;
@@ -84,7 +85,7 @@ export function CompetitionDetail() {
             {c.title}
           </h1>
           <div style={{ fontFamily: 'var(--mono)', fontSize: 12, color: 'var(--ink-dim)', marginTop: 8, letterSpacing: '0.04em' }}>
-            {c.first_day} — {c.last_day}
+            {formatDate(c.first_day)} — {formatDate(c.last_day)}
           </div>
           <div style={{ display: 'flex', gap: 12, marginTop: 14, flexWrap: 'wrap' }}>
             <span style={{
@@ -151,9 +152,9 @@ export function CompetitionDetail() {
                   <tbody>
                     {contributors.slice(0, 15).map((p, i) => (
                       <tr key={i} className={podiumClass(i + 1)}>
-                        <td><span className="pos" style={{ fontSize: 14 }}>{String(i + 1).padStart(2, '0')}</span></td>
+                        <td><span className="pos">{i + 1}</span></td>
                         <td>
-                          <span className="pilot-name" style={{ fontSize: 16 }}>
+                          <span className="pilot-name">
                             {p.name}
                             {p.isUs && (
                               <span style={{
@@ -163,7 +164,7 @@ export function CompetitionDetail() {
                             )}
                           </span>
                         </td>
-                        <td className="points-cell" style={{ fontSize: 15 }}>{p.points}</td>
+                        <td className="points-cell">{p.points}</td>
                       </tr>
                     ))}
                   </tbody>
@@ -173,33 +174,54 @@ export function CompetitionDetail() {
           </div>
 
           <div>
-            <p className="eyebrow">▾ Scoring formula</p>
-            <h2 className="h-section">How brought is computed</h2>
+            <h2 className="h-section">How the score was calculated</h2>
             <div style={{
-              background: 'var(--paper-bright)', border: '1px solid var(--ink)',
-              padding: '22px 24px', fontFamily: 'var(--mono)', fontSize: 13, lineHeight: 1.85,
+              background: 'var(--paper-bright)', border: '1px solid var(--paper-edge)',
+              padding: '20px 24px', fontSize: 14, lineHeight: 1.65, color: 'var(--ink-text)',
             }}>
-              <div style={{ color: 'var(--ink-faint)', letterSpacing: '0.06em', marginBottom: 6 }}>step 01</div>
-              <div>Σ top-15 quality → <b style={{ color: 'var(--magenta)' }}>{sumTop15}</b></div>
-              <div style={{ color: 'var(--ink-faint)', letterSpacing: '0.06em', margin: '14px 0 6px' }}>step 02 · cap</div>
-              <div>min(Σ, <b>600</b>) → <b style={{ color: 'var(--magenta)' }}>{afterCap}</b></div>
-              <div style={{ color: 'var(--ink-faint)', letterSpacing: '0.06em', margin: '14px 0 6px' }}>
-                step 03 · floor ({c.foreign_comp ? 'foreign' : 'domestic'})
-              </div>
-              <div>
+              <h3 style={{
+                fontSize: 14, fontWeight: 700, color: 'var(--ink)',
+                margin: '0 0 8px', letterSpacing: '-0.005em',
+              }}>
+                Points brought to this competition
+              </h3>
+              <p style={{ margin: '0 0 12px' }}>
+                This number reflects how strong the field of US pilots was at this competition.
+                We start by adding up the WPRS-equivalent quality points of the top 15 US pilots
+                who entered. That sum is then <b>capped at 600</b>, so a single huge field can't
+                dominate the rankings.
                 {c.foreign_comp ? (
-                  <>no MINPTS floor → <b style={{ color: 'var(--magenta)' }}>{afterFloor}</b></>
+                  <> Foreign competitions do not get the domestic minimum floor.</>
                 ) : (
-                  <>max(Σ, MINPTS={MINPTS}) → <b style={{ color: 'var(--magenta)' }}>{afterFloor}</b></>
+                  <> Because this is a US/Canada/Mexico competition, a <b>minimum floor
+                  of {MINPTS} points</b> is applied — even small domestic competitions are worth
+                  at least that much.</>
                 )}
-              </div>
-              <div style={{ color: 'var(--ink-faint)', letterSpacing: '0.06em', margin: '14px 0 6px' }}>step 04 · validity</div>
-              <div>brought × min(ΣTaskWin / MINSCORE, 1)</div>
-              <div>= {afterFloor} × min({c.sum_task_win} / {MINSCORE_PG}, 1)</div>
-              <div style={{ color: 'var(--ink-faint)', letterSpacing: '0.06em', margin: '14px 0 6px' }}>→ result</div>
-              <div style={{ fontSize: 24, color: 'var(--ink)', fontWeight: 700, letterSpacing: '-0.02em' }}>
-                avail = {Math.round(afterFloor * Math.min(c.sum_task_win / MINSCORE_PG || 0, 1))}
-              </div>
+              </p>
+              <p style={{ margin: '0 0 20px' }}>
+                For this competition the final <b>points brought is {c.brought_pts}</b>
+                {' '}({Math.round(Math.min(c.brought_pts / 600, 1) * 100)}% of the 600-point cap).
+              </p>
+
+              <h3 style={{
+                fontSize: 14, fontWeight: 700, color: 'var(--ink)',
+                margin: '20px 0 8px', letterSpacing: '-0.005em',
+              }}>
+                Points available to award
+              </h3>
+              <p style={{ margin: '0 0 12px' }}>
+                The points actually awarded to pilots are scaled down if the competition wasn't
+                long or competitive enough. We multiply points brought by the <b>task-validity
+                ratio</b>: the sum of task-winner scores ({c.sum_task_win.toLocaleString()})
+                divided by the full-validity threshold of {MINSCORE_PG.toLocaleString()},
+                capped at 1.
+              </p>
+              <p style={{ margin: 0 }}>
+                For this competition, that's <b>{c.brought_pts} × min({c.sum_task_win.toLocaleString()}
+                {' '}/ {MINSCORE_PG.toLocaleString()}, 1) = {Math.round(
+                  c.brought_pts * Math.min(c.sum_task_win / MINSCORE_PG || 0, 1)
+                )} points</b> available, divided among the pilots based on their finishing scores.
+              </p>
             </div>
           </div>
         </div>
@@ -230,7 +252,7 @@ export function CompetitionDetail() {
               <tbody>
                 {data.results.map((r) => (
                   <tr key={r.pilot_id} className={podiumClass(r.position)}>
-                    <td><span className="pos">{String(r.position).padStart(2, '0')}</span></td>
+                    <td><span className="pos">{r.position}</span></td>
                     <td>
                       <Link to={`/pilot/${r.pilot_id}`} className="pilot-name">{r.pilot_name}</Link>
                     </td>
@@ -249,7 +271,7 @@ export function CompetitionDetail() {
 
       <Foot
         note={'Per-result NTSS points = avail × pilot_score / winner_score, with winner bonus for HG (paragliding bonus = 0).'}
-        right={`Last recalc · ${c.last_day}`}
+        right={`Last recalc · ${formatDate(c.last_day)}`}
       />
     </>
   );

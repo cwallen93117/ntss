@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { api, PilotDetailResponse } from '../lib/api';
 import { Header, Nav, Foot } from '../components/Chrome';
+import { formatDate } from '../lib/format';
 
 function initials(first: string, last: string) {
   return ((first?.[0] ?? '') + (last?.[0] ?? '')).toUpperCase();
@@ -47,7 +48,7 @@ export function PilotDetail() {
 
   return (
     <>
-      <Header asOf={current?.rank_date} />
+      <Header />
       <Nav active="pilots" />
 
       <main className="shell">
@@ -166,7 +167,6 @@ export function PilotDetail() {
           </p>
         ) : (
           <div className="sheet lift lift--5">
-            <div className="sheet-tag">Pilot · <b>P-{pilot.id}</b></div>
             <table className="tbl">
               <thead>
                 <tr>
@@ -179,8 +179,8 @@ export function PilotDetail() {
               <tbody>
                 {history.map((h) => (
                   <tr key={h.id} className={podiumClass(h.rank)}>
-                    <td><span style={{ fontFamily: 'var(--mono)', fontWeight: 600 }}>{h.rank_date}</span></td>
-                    <td className="points-cell" style={{ textAlign: 'right' }}>{String(h.rank).padStart(2, '0')}</td>
+                    <td>{formatDate(h.rank_date)}</td>
+                    <td className="points-cell" style={{ textAlign: 'right' }}>{h.rank}</td>
                     <td className="points-cell">{h.points.toLocaleString()}</td>
                     <td style={{ fontFamily: 'var(--mono)', fontSize: 12, color: 'var(--ink-dim)', lineHeight: 1.7 }}>
                       {h.top_four.length === 0 ? <span style={{ color: 'var(--ink-faint)' }}>—</span> : h.top_four.map((c, i) => (
@@ -204,7 +204,7 @@ export function PilotDetail() {
 
       <Foot
         note={'A pilot’s rank determines NTSS quality-points-brought to a competition: top-15 → 45 pts, top-30 → 30 pts, … top-80 → 5 pts.'}
-        right={`Card last updated · ${current?.rank_date ?? '—'}`}
+        right={`Card last updated · ${formatDate(current?.rank_date)}`}
       />
     </>
   );

@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { api, Competition, Paginated, RankingsResponse } from '../lib/api';
 import { Header, Nav, Foot } from '../components/Chrome';
 import { useGliderClass } from '../lib/glider-class';
+import { formatDate } from '../lib/format';
 
 function podiumClass(rank: number) {
   if (rank === 1) return 'is-podium-1';
@@ -11,7 +12,10 @@ function podiumClass(rank: number) {
   return '';
 }
 
-function CompCell({ slot }: { slot?: RankingsResponse['rankings'][number]['top_four'][number] }) {
+function CompCell({ slot, lastDayByComp }: {
+  slot?: RankingsResponse['rankings'][number]['top_four'][number];
+  lastDayByComp: Map<number, string>;
+}) {
   if (!slot) {
     return (
       <>
@@ -21,13 +25,16 @@ function CompCell({ slot }: { slot?: RankingsResponse['rankings'][number]['top_f
     );
   }
   const color = slot.foreign_comp ? 'var(--cyan)' : 'var(--magenta)';
+  const last = lastDayByComp.get(slot.comp_id);
+  const label = last ? shortTitle(slot.title, last) : slot.title;
   return (
     <>
       <td className="comp-pts">{slot.pts}</td>
       <td className="comp-ttl">
         <Link to={`/comp/${slot.comp_id}`}
-              style={{ color, fontWeight: slot.foreign_comp ? 400 : 600, textDecoration: 'none' }}>
-          {slot.title}
+              title={slot.title}
+              style={{ color, textDecoration: 'none' }}>
+          {label}
         </Link>
       </td>
     </>
@@ -40,6 +47,25 @@ function subMonthsUTC(d: Date, months: number) {
   return r;
 }
 
+const SHORT_STOP = new Set([
+  'the', 'of', 'at', 'in', 'on', 'and', 'for', 'to', '&',
+  'de', 'la', 'du', 'le', 'des', 'el',
+]);
+
+function shortTitle(title: string, lastDay?: string): string {
+  const yr = lastDay ? lastDay.slice(2, 4) : '';
+  const letters: string[] = [];
+  for (const raw of title.split(/[\s\-—,'']+/)) {
+    if (!raw) continue;
+    const tok = raw.toLowerCase();
+    if (SHORT_STOP.has(tok)) continue;
+    if (/^\d+(?:th|st|nd|rd)?$/.test(tok)) continue;
+    if (letters.length >= 4) break;
+    letters.push(raw[0].toUpperCase());
+  }
+  return letters.join('') + yr;
+}
+
 function CompBucketCell({ comp }: { comp?: Competition }) {
   if (!comp) return <td></td>;
   const isUS = !comp.foreign_comp;
@@ -49,13 +75,13 @@ function CompBucketCell({ comp }: { comp?: Competition }) {
         to={`/comp/${comp.id}`}
         style={{
           color: isUS ? 'var(--magenta)' : 'var(--cyan)',
-          fontWeight: isUS ? 700 : 400,
+          fontWeight: 400,
           textDecoration: 'none',
         }}
       >
         {comp.title}{' '}
-        <span style={{ fontFamily: 'var(--mono)', fontSize: 12, color: 'var(--ink-faint)' }}>
-          ({comp.brought_pts})
+        <span style={{ fontFamily: 'var(--mono)', fontSize: 11, color: 'var(--ink-faint)' }}>
+          · {shortTitle(comp.title, comp.last_day)} · {comp.brought_pts}
         </span>
       </Link>
     </td>
@@ -64,11 +90,10 @@ function CompBucketCell({ comp }: { comp?: Competition }) {
 
 export function Home() {
   const { hgclass } = useGliderClass();
+  const [compsOpen, setCompsOpen] = useState(true);
   const [data, setData] = useState<RankingsResponse | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [date, setDate] = useState<string | undefined>(undefined);
-  const [search, setSearch] = useState('');
-  const [limit, setLimit] = useState(50);
 
   useEffect(() => {
     setData(null);
@@ -79,16 +104,7 @@ export function Home() {
   // When class changes, drop a stale date selection so we re-default to latest
   useEffect(() => { setDate(undefined); }, [hgclass]);
 
-  const filtered = useMemo(() => {
-    if (!data) return [];
-    const q = search.trim().toLowerCase();
-    if (!q) return data.rankings;
-    return data.rankings.filter((r) =>
-      r.pilot_name.toLowerCase().includes(q) ||
-      String(r.pilot).includes(q) ||
-      r.top_four.some((c) => c.title.toLowerCase().includes(q)),
-    );
-  }, [data, search]);
+  const filtered = data?.rankings ?? [];
 
   const [comps, setComps] = useState<Competition[] | null>(null);
 
@@ -102,6 +118,12 @@ export function Home() {
     }).catch(() => { if (!cancelled) setComps([]); });
     return () => { cancelled = true; };
   }, [hgclass, data?.rank_date]);
+
+  const lastDayByComp = useMemo(() => {
+    const m = new Map<number, string>();
+    if (comps) for (const c of comps) m.set(c.id, c.last_day);
+    return m;
+  }, [comps]);
 
   const buckets = useMemo(() => {
     const empty = { comps36: [] as Competition[], comps24: [] as Competition[], comps12: [] as Competition[] };
@@ -127,7 +149,7 @@ export function Home() {
 
   return (
     <>
-      <Header asOf={data?.rank_date} />
+      <Header />
       <Nav active="rankings" />
 
       <main className="shell">
@@ -146,39 +168,42 @@ export function Home() {
 
         {data && data.rankings.length > 0 && (
           <>
-            <div className="controls lift lift--1">
-              <div className="field">
-                <label>Snapshot Date</label>
-                <select value={data.rank_date ?? ''} onChange={(e) => setDate(e.target.value)}>
-                  {data.available_dates.map((d) => (
-                    <option key={d} value={d}>{d}</option>
-                  ))}
-                </select>
-              </div>
-              <div className="field" style={{ flex: 1, minWidth: 220 }}>
-                <label>Search</label>
-                <input
-                  type="text"
-                  placeholder="pilot name, ID, comp title…"
-                  value={search}
-                  onChange={(e) => setSearch(e.target.value)}
-                />
-              </div>
-            </div>
-
-            <div className="lift lift--2" style={{ marginTop: 18 }}>
-              <p className="eyebrow" style={{ marginTop: 0 }}>▾ Included competitions</p>
+            <div className="lift lift--1" style={{ marginTop: 0 }}>
+              <button
+                type="button"
+                onClick={() => setCompsOpen((v) => !v)}
+                aria-expanded={compsOpen}
+                className="h-section"
+                style={{
+                  marginTop: 0, marginBottom: 6,
+                  background: 'transparent', border: 0, padding: 0,
+                  cursor: 'pointer',
+                  textAlign: 'left', display: 'flex', alignItems: 'baseline', gap: 12,
+                }}
+              >
+                <span style={{ fontSize: 18, color: 'var(--magenta)', lineHeight: 1 }}>
+                  {compsOpen ? '▼' : '▶'}
+                </span>
+                Included competitions
+              </button>
+              {compsOpen && (
+              <>
               <p style={{
                 fontFamily: 'var(--mono)', fontSize: 11, color: 'var(--ink-faint)',
-                letterSpacing: '0.06em', marginTop: -4, marginBottom: 14,
+                letterSpacing: '0.06em', marginTop: 4, marginBottom: 14,
               }}>
-                US in <b style={{ color: 'var(--magenta)' }}>red</b> · foreign in <span style={{ color: 'var(--cyan)' }}>blue</span> · brought-points in parens
+                US in <b style={{ color: 'var(--magenta)' }}>red</b> · foreign in <span style={{ color: 'var(--cyan)' }}>blue</span> · format: title · short-code · brought-points
               </p>
               {comps === null ? (
                 <p style={{ fontFamily: 'var(--mono)', fontSize: 12, color: 'var(--ink-faint)' }}>Loading competitions…</p>
               ) : (
                 <div style={{ maxHeight: 220, overflowY: 'auto', border: '1px solid var(--paper-edge)' }}>
-                  <table className="tbl" style={{ marginBottom: 0 }}>
+                  <table className="tbl tbl-compact" style={{ marginBottom: 0, tableLayout: 'fixed', width: '100%' }}>
+                    <colgroup>
+                      <col style={{ width: '33.333%' }} />
+                      <col style={{ width: '33.333%' }} />
+                      <col style={{ width: '33.334%' }} />
+                    </colgroup>
                     <thead style={{ position: 'sticky', top: 0, zIndex: 1, background: 'var(--paper-bright)' }}>
                       <tr>
                         <th>36 Months</th>
@@ -200,73 +225,97 @@ export function Home() {
                   </table>
                 </div>
               )}
+              </>
+              )}
             </div>
 
-            <p className="eyebrow">▾ Standings</p>
-            <h2 className="h-section lift lift--3">
-              {data.rank_date ? `Final Ranking · ${new Date(data.rank_date).getUTCFullYear()}` : 'Rankings'}
-            </h2>
+            <div className="lift lift--3" style={{
+              display: 'flex', alignItems: 'baseline', justifyContent: 'space-between',
+              gap: 24, marginTop: 48, marginBottom: 16, flexWrap: 'wrap',
+            }}>
+              <h2 className="h-section" style={{ margin: 0 }}>Final Ranking</h2>
+              <label style={{ display: 'flex', alignItems: 'baseline', gap: 10 }}>
+                <span style={{
+                  fontFamily: 'var(--mono)', fontSize: 10, letterSpacing: '0.18em',
+                  textTransform: 'uppercase', color: 'var(--ink-dim)',
+                }}>Snapshot</span>
+                <select
+                  value={data.rank_date ?? ''}
+                  onChange={(e) => setDate(e.target.value)}
+                  style={{
+                    fontFamily: 'var(--mono)', fontSize: 14, padding: '6px 10px',
+                    border: '1px solid var(--ink)', background: 'var(--paper-bright)',
+                    color: 'var(--ink)', cursor: 'pointer',
+                  }}
+                >
+                  {data.available_dates.map((d) => (
+                    <option key={d} value={d}>{formatDate(d)}</option>
+                  ))}
+                </select>
+              </label>
+            </div>
 
             <div className="sheet lift lift--4">
-              <table className="tbl">
-                <thead>
+              <div style={{ maxHeight: 620, overflowY: 'auto' }}>
+              <table className="tbl" style={{ tableLayout: 'fixed', width: '100%' }}>
+                <colgroup>
+                  <col style={{ width: 50 }} />
+                  <col />
+                  <col style={{ width: 46 }} />
+                  <col style={{ width: 86 }} />
+                  <col style={{ width: 46 }} />
+                  <col style={{ width: 86 }} />
+                  <col style={{ width: 46 }} />
+                  <col style={{ width: 86 }} />
+                  <col style={{ width: 46 }} />
+                  <col style={{ width: 86 }} />
+                  <col style={{ width: 80 }} />
+                </colgroup>
+                <thead style={{ position: 'sticky', top: 0, zIndex: 1 }}>
                   <tr>
-                    <th style={{ width: 80 }}>Pos</th>
+                    <th>Pos</th>
                     <th>Pilot</th>
                     <th colSpan={2}>Comp 1</th>
                     <th colSpan={2}>Comp 2</th>
                     <th colSpan={2}>Comp 3</th>
                     <th colSpan={2}>Comp 4</th>
-                    <th style={{ width: 90, textAlign: 'right' }}>Points</th>
+                    <th style={{ textAlign: 'right' }}>Points</th>
                   </tr>
                 </thead>
                 <tbody>
-                  {filtered.slice(0, limit).map((r) => (
+                  {filtered.map((r) => (
                     <tr key={r.id} className={podiumClass(r.rank)}>
                       <td>
-                        <span className="pos">
-                          {String(r.rank).padStart(2, '0')}
-                        </span>
+                        <span className="pos">{r.rank}</span>
                       </td>
                       <td>
                         <Link to={`/pilot/${r.pilot}`} className="pilot-name">
                           {r.pilot_name}
                         </Link>
                       </td>
-                      <CompCell slot={r.top_four[0]} />
-                      <CompCell slot={r.top_four[1]} />
-                      <CompCell slot={r.top_four[2]} />
-                      <CompCell slot={r.top_four[3]} />
+                      <CompCell slot={r.top_four[0]} lastDayByComp={lastDayByComp} />
+                      <CompCell slot={r.top_four[1]} lastDayByComp={lastDayByComp} />
+                      <CompCell slot={r.top_four[2]} lastDayByComp={lastDayByComp} />
+                      <CompCell slot={r.top_four[3]} lastDayByComp={lastDayByComp} />
                       <td className="points-cell">{r.points.toLocaleString()}</td>
                     </tr>
                   ))}
                 </tbody>
               </table>
+              </div>
             </div>
 
             <p style={{
               fontFamily: 'var(--mono)', fontSize: 11, color: 'var(--ink-faint)',
-              letterSpacing: '0.04em', marginTop: 18,
+              letterSpacing: '0.04em', marginTop: 12,
             }}>
-              Showing 1–{Math.min(limit, filtered.length)} of {filtered.length}
-              {filtered.length > limit && (
-                <>
-                  {' · '}
-                  <a
-                    href="#"
-                    style={{ color: 'var(--ink-dim)', borderBottom: '1px dotted' }}
-                    onClick={(e) => { e.preventDefault(); setLimit((l) => l + 50); }}
-                  >Load next 50</a>
-                </>
-              )}
+              {filtered.length} pilots ranked · scroll the table to see ranks 16–{filtered.length}
             </p>
           </>
         )}
       </main>
 
-      <Foot
-        note={'Best 4 of N from 36-month rolling window. Foreign≤2, period-3≤1, periods 2+3 combined ≤2.'}
-      />
+      <Foot />
     </>
   );
 }

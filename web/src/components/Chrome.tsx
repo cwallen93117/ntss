@@ -9,19 +9,18 @@ import { useAuth } from '../lib/auth';
 export type ActiveSection = 'rankings' | 'competitions' | 'pilots' | 'submit';
 
 export function BrandMark() {
-  // USHPA-styled mark: cobalt shield with red wing chevron.
+  // Official USHPA mark, served from /public/ushpa-mark.png.
   return (
-    <svg className="mark" viewBox="0 0 40 40" fill="none" aria-hidden="true">
-      <rect x="2" y="2" width="36" height="36" rx="2" fill="var(--ink)" />
-      <path d="M8 28 L20 12 L32 28 M14 28 L20 20 L26 28"
-            stroke="var(--magenta)" strokeWidth="2.4"
-            strokeLinejoin="round" strokeLinecap="round" fill="none" />
-      <rect x="2" y="32" width="36" height="6" fill="var(--magenta)" />
-    </svg>
+    <img
+      src="/ushpa-mark.png"
+      alt="USHPA"
+      className="mark"
+      style={{ width: 40, height: 40, objectFit: 'contain' }}
+    />
   );
 }
 
-export function Header({ asOf }: { asOf?: string | null }) {
+export function Header() {
   const { hgclass, setHgclass } = useGliderClass();
   return (
     <header className="ntss-header">
@@ -29,7 +28,7 @@ export function Header({ asOf }: { asOf?: string | null }) {
         <BrandMark />
         <div className="brand-text">
           <div className="brand-name">NTSS</div>
-          <div className="brand-tag">National Team Selection Series · USHPA</div>
+          <div className="brand-tag">National Team Selection System · USHPA</div>
         </div>
       </Link>
 
@@ -45,12 +44,6 @@ export function Header({ asOf }: { asOf?: string | null }) {
             <option value={5}>Class 5 — Hang gliding (rigid)</option>
           </select>
         </label>
-        {asOf && (
-          <span className="as-of">
-            <span className="as-of-label">As of</span>
-            <span className="as-of-date">{asOf}</span>
-          </span>
-        )}
       </div>
     </header>
   );
@@ -97,12 +90,10 @@ export function Foot({ note, right }: { note?: React.ReactNode; right?: React.Re
         <div className="legend">
           <span><i className="us"></i> US comp (◆)</span>
           <span><i className="foreign"></i> Foreign comp</span>
-          <span><i className="devalued"></i> Devalued (≥24 mo)</span>
         </div>
         {note && <div style={{ marginTop: 10, color: 'var(--ink-faint)' }}>{note}</div>}
       </div>
       <div className="right">
-        <div>USHPA Competition Committee</div>
         <div>{right || fallback}</div>
       </div>
     </footer>

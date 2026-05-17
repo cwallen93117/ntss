@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { api, Competition, Paginated } from '../lib/api';
 import { Header, Nav, Foot } from '../components/Chrome';
 import { useGliderClass } from '../lib/glider-class';
+import { formatDate } from '../lib/format';
 
 export function CompetitionsList() {
   const { hgclass } = useGliderClass();
@@ -35,9 +36,6 @@ export function CompetitionsList() {
       <Nav active="competitions" />
 
       <main className="shell">
-        <p className="eyebrow">▾ Competitions</p>
-        <h2 className="h-section">All released competitions</h2>
-
         <div className="controls" style={{ marginTop: 0 }}>
           <div className="field" style={{ flex: 1, maxWidth: 360 }}>
             <label>Search title</label>
@@ -64,10 +62,11 @@ export function CompetitionsList() {
 
         {comps && comps.length > 0 && (
           <div className="sheet">
+            <div style={{ maxHeight: 620, overflowY: 'auto' }}>
             <table className="tbl">
-              <thead>
+              <thead style={{ position: 'sticky', top: 0, zIndex: 1 }}>
                 <tr>
-                  <th style={{ width: 130 }}>Dates</th>
+                  <th style={{ width: 170 }}>Date</th>
                   <th>Title</th>
                   <th style={{ width: 90 }}>Type</th>
                   <th style={{ textAlign: 'right', width: 110 }}>Brought</th>
@@ -76,11 +75,11 @@ export function CompetitionsList() {
               <tbody>
                 {filtered.map((c) => (
                   <tr key={c.id}>
-                    <td style={{ fontFamily: 'var(--mono)', fontSize: 12, color: 'var(--ink-dim)' }}>
-                      {c.last_day}
+                    <td style={{ fontSize: 12, color: 'var(--ink-dim)' }}>
+                      {formatDate(c.last_day)}
                     </td>
                     <td>
-                      <Link to={`/comp/${c.id}`} className="pilot-name" style={{ fontSize: 17 }}>
+                      <Link to={`/comp/${c.id}`} className="pilot-name">
                         {c.title}
                       </Link>
                     </td>
@@ -99,6 +98,7 @@ export function CompetitionsList() {
                 ))}
               </tbody>
             </table>
+            </div>
           </div>
         )}
 

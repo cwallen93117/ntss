@@ -257,8 +257,9 @@ body {
   display: flex;
   gap: 28px;
   align-items: center;
-  border-bottom: 1px solid var(--paper-edge);
-  background: var(--paper);
+  border-top: 1px solid #c8d0e2;
+  border-bottom: 2px solid var(--ink);
+  background: #dbe1ed;
   position: sticky;
   top: 0;
   z-index: 10;
@@ -442,13 +443,13 @@ body {
   font-weight: 600;
   letter-spacing: 0.18em;
   text-transform: uppercase;
-  color: var(--ink-dim);
-  padding: 8px 18px 6px;
-  background: var(--paper);
+  color: var(--ink);
+  padding: 6px 14px 4px;
+  background: #e8ecf7;
   border-bottom: 2px solid var(--ink);
 }
 .tbl tbody td {
-  padding: 6px 18px;
+  padding: 3px 14px;
   border-bottom: 1px solid var(--paper-edge);
   vertical-align: middle;
 }
@@ -457,16 +458,18 @@ body {
   position: relative;
 }
 .tbl tbody tr:hover { background: var(--paper); }
-.tbl tbody tr.is-podium-1 { background: linear-gradient(90deg, var(--magenta-soft) 0%, transparent 30%); }
-.tbl tbody tr.is-podium-2 { background: linear-gradient(90deg, rgba(200,25,94,0.06) 0%, transparent 25%); }
-.tbl tbody tr.is-podium-3 { background: linear-gradient(90deg, rgba(200,25,94,0.04) 0%, transparent 22%); }
+/* Podium-row visual treatment removed — rank position is the highlight. */
+
+/* Compact variant for the included-competitions reference table */
+.tbl.tbl-compact tbody td { padding: 4px 12px; font-size: 12px; }
+.tbl.tbl-compact thead th { padding: 6px 12px; font-size: 9px; }
 
 .pos {
   display: inline-flex;
   align-items: baseline;
   gap: 6px;
   font-family: var(--mono);
-  font-size: 18px;
+  font-size: 12px;
   font-weight: 600;
   color: var(--ink);
   font-variant-numeric: tabular-nums;
@@ -475,7 +478,7 @@ body {
 .pilot-name {
   font-family: var(--sans);
   font-weight: 600;
-  font-size: 16px;
+  font-size: 12px;
   letter-spacing: -0.005em;
   color: var(--ink);
   text-decoration: none;
@@ -495,7 +498,7 @@ body {
 .points-cell {
   font-family: var(--mono);
   font-weight: 600;
-  font-size: 18px;
+  font-size: 12px;
   color: var(--ink);
   text-align: right;
   letter-spacing: -0.02em;
@@ -539,6 +542,19 @@ body {
   color: var(--ink-mute);
   font-size: 13px;
 }
+
+/* Clickable column-header sort button — looks like a th label */
+.th-sort {
+  background: transparent;
+  border: 0;
+  padding: 0;
+  font: inherit;
+  color: inherit;
+  letter-spacing: inherit;
+  text-transform: inherit;
+  cursor: pointer;
+}
+.th-sort:hover { color: var(--magenta); }
 
 /* Two-cell comp slot: right-aligned mono points + linked title */
 .tbl .comp-pts {
@@ -798,3 +814,203 @@ body {
 .flow .step.done .num { background: var(--ink); color: var(--paper-bright); border-color: var(--ink); }
 .flow .step.now { color: var(--magenta); background: var(--magenta-soft); }
 .flow .step.now .num { background: var(--magenta); color: var(--paper-bright); border-color: var(--magenta); }
+
+/* ============================================================
+   WIZARD — Submit competition results (3-step flow)
+   ============================================================ */
+
+.wiz { display: flex; flex-direction: column; gap: 12px; }
+
+.wiz-step { border: 1px solid var(--ink); background: var(--paper-bright); }
+.wiz-step.is-pending {
+  border-color: var(--paper-edge);
+  background: var(--paper-dim);
+}
+.wiz-step.is-pending .wiz-head .num {
+  background: var(--paper-bright);
+  color: var(--ink-faint);
+  border-color: var(--ink-faint);
+}
+.wiz-step.is-pending .wiz-head .label { color: var(--ink-faint); }
+
+.wiz-head {
+  display: flex; align-items: center; gap: 14px;
+  padding: 14px 22px; border-bottom: 1px solid var(--paper-edge);
+}
+.wiz-step.is-collapsed .wiz-head,
+.wiz-step.is-pending .wiz-head { border-bottom: none; }
+.wiz-head .num {
+  width: 26px; height: 26px;
+  border: 1.5px solid var(--ink); background: var(--ink); color: var(--paper-bright);
+  border-radius: 50%;
+  display: inline-flex; align-items: center; justify-content: center;
+  font-family: var(--mono); font-weight: 700; font-size: 12px;
+}
+.wiz-step.is-collapsed .wiz-head .num {
+  background: var(--magenta); border-color: var(--magenta);
+}
+.wiz-head .label {
+  font-family: var(--sans); font-weight: 700; font-size: 17px;
+  color: var(--ink); letter-spacing: -0.005em;
+}
+.wiz-head .check {
+  margin-left: auto;
+  font-family: var(--mono); font-size: 11px; letter-spacing: 0.12em;
+  text-transform: uppercase; color: var(--magenta);
+}
+.wiz-step.is-open .wiz-head .check { color: var(--ink-faint); }
+
+.wiz-summary {
+  display: flex; align-items: center; gap: 18px;
+  padding: 12px 22px 14px;
+  font-family: var(--mono); font-size: 12px; color: var(--ink-dim);
+  letter-spacing: 0.04em;
+}
+.wiz-summary .edit {
+  margin-left: auto;
+  font-family: var(--mono); font-size: 10px; letter-spacing: 0.14em;
+  text-transform: uppercase; color: var(--ink);
+  background: transparent; border: 1px solid var(--ink);
+  padding: 6px 12px; cursor: pointer;
+}
+.wiz-summary .edit:hover { background: var(--ink); color: var(--paper-bright); }
+
+.wiz-body { padding: 22px 28px 24px; }
+.wiz-foot {
+  display: flex; justify-content: flex-end; gap: 12px; margin-top: 18px;
+}
+
+/* Method radio cards */
+.picker {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 14px;
+  margin: 0 0 22px;
+}
+.pick-card {
+  border: 1px solid var(--ink); background: var(--paper-bright);
+  padding: 22px 22px 20px; cursor: pointer; position: relative;
+  transition: box-shadow 100ms ease, transform 100ms ease;
+  display: flex; flex-direction: column; gap: 6px;
+  text-align: left; font-family: var(--sans); color: var(--ink-text);
+}
+.pick-card:hover {
+  transform: translate(-1px, -1px); box-shadow: 4px 4px 0 var(--paper-edge);
+}
+.pick-card.is-active {
+  background: var(--magenta-soft); box-shadow: 4px 4px 0 var(--magenta);
+}
+.pick-card .pick-mark {
+  position: absolute; top: 14px; right: 14px;
+  width: 18px; height: 18px;
+  border: 1.5px solid var(--ink); background: var(--paper-bright);
+  border-radius: 50%;
+}
+.pick-card.is-active .pick-mark {
+  background: var(--magenta); border-color: var(--magenta);
+  box-shadow: inset 0 0 0 3px var(--paper-bright);
+}
+.pick-card .icon-glyph {
+  font-family: var(--sans); font-size: 26px; color: var(--magenta);
+  line-height: 1; margin-bottom: 4px;
+}
+.pick-card .card-title {
+  font-family: var(--sans); font-weight: 700; font-size: 17px;
+  color: var(--ink); letter-spacing: -0.01em;
+}
+.pick-card .card-desc {
+  font-family: var(--sans); font-size: 13px; color: var(--ink-dim);
+  line-height: 1.45; max-width: 280px;
+}
+.pick-card .card-meta {
+  font-family: var(--mono); font-size: 10px; letter-spacing: 0.12em;
+  text-transform: uppercase; color: var(--ink-faint); margin-top: 8px;
+}
+
+/* Import success / "auto-detected" banner */
+.import-banner {
+  display: flex; align-items: center; gap: 14px;
+  padding: 14px 18px;
+  background: rgba(0,84,165,0.06); border: 1px solid var(--cyan);
+  margin: 16px 0 0;
+}
+.import-banner .check-mark {
+  width: 26px; height: 26px; flex: none;
+  background: var(--cyan); color: var(--paper-bright);
+  display: inline-flex; align-items: center; justify-content: center;
+  font-family: var(--mono); font-weight: 700; font-size: 14px;
+}
+.import-banner .text {
+  font-family: var(--sans); font-size: 14px; color: var(--ink);
+}
+.import-banner .text b { color: var(--ink); }
+.import-banner .text .sub {
+  display: block; font-family: var(--mono); font-size: 11px;
+  color: var(--ink-dim); margin-top: 2px; letter-spacing: 0.04em;
+}
+.import-banner .text .sub a { color: var(--cyan); }
+
+/* Auto-detected disclosure */
+details.detected {
+  margin-top: 14px;
+  border: 1px solid var(--paper-edge);
+  background: var(--paper-bright);
+}
+details.detected > summary {
+  list-style: none; padding: 12px 18px; cursor: pointer;
+  display: flex; align-items: center; gap: 10px;
+  font-family: var(--mono); font-size: 11px; letter-spacing: 0.14em;
+  text-transform: uppercase; color: var(--ink-dim);
+}
+details.detected > summary::-webkit-details-marker { display: none; }
+details.detected > summary::before {
+  content: '▸'; color: var(--ink);
+}
+details.detected[open] > summary::before { content: '▾'; }
+details.detected > .detected-body {
+  padding: 4px 18px 18px;
+  border-top: 1px solid var(--paper-edge);
+}
+
+/* Field flavors */
+.field.auto .source {
+  font-family: var(--mono); font-size: 9px; letter-spacing: 0.14em;
+  text-transform: uppercase; color: var(--cyan); margin-left: 6px;
+}
+.field.needs {
+  background: rgba(220,37,28,0.05);
+  padding: 10px 12px;
+  margin: -4px -4px 0;
+  border-left: 3px solid var(--magenta);
+}
+.field.needs input { border-color: var(--magenta); }
+.field.needs label::after {
+  content: ' · needs your input'; color: var(--magenta); font-weight: 600;
+}
+
+/* Preview table (step 3) */
+.preview-tbl {
+  width: 100%; border-collapse: collapse;
+  font-variant-numeric: tabular-nums; margin-top: 8px;
+}
+.preview-tbl thead th {
+  text-align: left; font-family: var(--mono); font-size: 10px;
+  font-weight: 600; letter-spacing: 0.18em; text-transform: uppercase;
+  color: var(--ink); padding: 6px 14px 4px;
+  background: #e8ecf7; border-bottom: 2px solid var(--ink);
+}
+.preview-tbl tbody td {
+  padding: 6px 14px; border-bottom: 1px solid var(--paper-edge);
+  font-family: var(--mono); font-size: 13px;
+}
+.preview-tbl tbody td.pos { font-weight: 700; color: var(--ink); width: 50px; }
+.preview-tbl tbody td.score { text-align: right; font-weight: 600; color: var(--ink); }
+.preview-tbl tbody tr.more td {
+  font-family: var(--mono); font-size: 11px; color: var(--ink-faint);
+  text-align: center; letter-spacing: 0.08em; padding: 8px 14px;
+  background: var(--paper-dim);
+}
+
+/* Sidebar card (used on submit page) */
+.aside-card {
+  background: var(--paper-bright); border: 1px solid var(--ink);
+  padding: 22px 24px; box-shadow: 4px 4px 0 var(--paper-edge);
+}
